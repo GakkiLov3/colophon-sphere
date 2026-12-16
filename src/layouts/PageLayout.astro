@@ -1,24 +1,59 @@
 ---
+import "katex/dist/katex.css"
 import "@styles/global.css"
 import BaseHead from "@components/BaseHead.astro"
 import Header from "@components/Header.astro"
 import Footer from "@components/Footer.astro"
 import Drawer from "@components/Drawer.astro"
-const { title, description } = Astro.props
-import { SITE } from "@consts"
+import { SITE, siteAnalytics, siteBuildLang, siteLang } from "@consts"
+import { isZh, t } from "../i18n"
+import Analytics from "../_colophon/analytics.astro"
+import CodeCopy from "../_colophon/CodeCopy.astro"
+import "../_colophon/markdown.css"
+
+interface Props {
+  title: string
+  description: string
+  image?: string
+  articleDate?: string
+  updatedDate?: string
+  tags?: string[]
+  isArticle?: boolean
+  noLanguageRedirect?: boolean | undefined
+  prevUrl?: string | undefined
+  nextUrl?: string | undefined
+}
+
+const { title, description, image, articleDate, updatedDate, tags, isArticle, noLanguageRedirect, prevUrl, nextUrl } = Astro.props
+const pageTitle = title && title !== SITE.TITLE ? `${title} | ${SITE.TITLE}` : SITE.TITLE
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={siteLang} data-colophon-build-lang={siteBuildLang}>
   <head>
-    <BaseHead title={`${title} | ${SITE.TITLE}`} description={description} />
+    <BaseHead
+      title={pageTitle}
+      headline={title}
+      description={description}
+      image={image}
+      articleDate={articleDate}
+      updatedDate={updatedDate}
+      tags={tags}
+      isArticle={isArticle}
+      noLanguageRedirect={noLanguageRedirect}
+      prevUrl={prevUrl}
+      nextUrl={nextUrl}
+    />
   </head>
   <body>
+    <a class="skip-link" href="#main">{t("skipToContent")}</a>
     <Header />
     <Drawer />
-    <main>
+    <main id="main">
       <slot />
     </main>
     <Footer />
+    <Analytics id={siteAnalytics.id} showOnSite={siteAnalytics.showOnSite} variant="both" path={Astro.url.pathname} suffix={isZh ? " 次阅读" : " views"} />
+    <CodeCopy copyLabel={t("copyCode")} copiedLabel={t("copied")} />
   </body>
 </html>

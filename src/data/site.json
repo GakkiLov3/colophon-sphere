@@ -1,0 +1,22 @@
+{
+  "postsPerPage": 8,
+  "shareImage": "",
+  "analytics": {
+    "id": "",
+    "showOnSite": false
+  },
+  "identity": {
+    "footer": "",
+    "logo": ""
+  },
+  "verification": {
+    "google": "",
+    "bing": ""
+  },
+  "features": {
+    "robots": true,
+    "rss": true,
+    "katex": true
+  },
+  "lang": "zh_CN"
+}

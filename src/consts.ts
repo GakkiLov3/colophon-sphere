@@ -1,81 +1,160 @@
-import type { Site, Page, Links, Socials } from "@types"
+import { isZh, t } from "./i18n"
+import { resolveBuildLang } from "./_colophon/i18n"
+import { isSafeAssetUrl, isSafeLink } from "./_colophon/social"
+import { resolveSiteLanguages } from "./_colophon/multilingual"
+import profile from "./data/profile.json"
+import siteOptions from "./data/site.json"
+
+import type { Site, Page, Links } from "@types"
+
+const rawOptions = siteOptions as Record<string, unknown>
+
+const rawShareImage = rawOptions.shareImage
+export const siteShareImage =
+  typeof rawShareImage === "string" && isSafeAssetUrl(rawShareImage) ? rawShareImage.trim() : ""
 
 // Global
 export const SITE: Site = {
-  TITLE: "Astro Sphere",
-  DESCRIPTION: "Welcome to Astro Sphere, a portfolio and blog for designers and developers.",
-  AUTHOR: "Mark Horn",
+  TITLE: profile.name || (isZh ? "我的网站" : "My Site"),
+  DESCRIPTION: profile.tagline || profile.bio || profile.name || (isZh ? "个人网站" : "Personal site"),
+  AUTHOR: profile.name || "",
 }
 
 // Work Page
 export const WORK: Page = {
-  TITLE: "Work",
-  DESCRIPTION: "Places I have worked.",
+  TITLE: t("work"),
+  DESCRIPTION: t("workDesc"),
 }
 
-// Blog Page
+// Posts Page
 export const BLOG: Page = {
-  TITLE: "Blog",
-  DESCRIPTION: "Writing on topics I am passionate about.",
+  TITLE: t("posts"),
+  DESCRIPTION: t("postsDesc"),
 }
 
-// Projects Page 
+// Archive Page
+export const ARCHIVE: Page = {
+  TITLE: t("archive"),
+  DESCRIPTION: t("archiveDesc"),
+}
+
+// Tags Page
+export const TAGS: Page = {
+  TITLE: t("tags"),
+  DESCRIPTION: t("tagsDesc"),
+}
+
+// Projects Page
 export const PROJECTS: Page = {
-  TITLE: "Projects",
-  DESCRIPTION: "Recent projects I have worked on.",
+  TITLE: t("projects"),
+  DESCRIPTION: t("projectsDesc"),
+}
+
+// About Page
+export const ABOUT: Page = {
+  TITLE: t("about"),
+  DESCRIPTION: profile.bio || profile.tagline || t("aboutDesc"),
 }
 
 // Search Page
 export const SEARCH: Page = {
-  TITLE: "Search",
-  DESCRIPTION: "Search all posts and projects by keyword.",
+  TITLE: t("search"),
+  DESCRIPTION: t("searchDesc"),
 }
 
 // Links
-export const LINKS: Links = [
-  { 
-    TEXT: "Home", 
-    HREF: "/", 
+const defaultLinks: Links = [
+  {
+    TEXT: t("home"),
+    HREF: "/",
   },
-  { 
-    TEXT: "Work", 
-    HREF: "/work", 
+  {
+    TEXT: t("posts"),
+    HREF: "/posts/",
   },
-  { 
-    TEXT: "Blog", 
-    HREF: "/blog", 
+  {
+    TEXT: t("archive"),
+    HREF: "/archive/",
   },
-  { 
-    TEXT: "Projects", 
-    HREF: "/projects", 
+  {
+    TEXT: t("projects"),
+    HREF: "/projects/",
   },
-]
-
-// Socials
-export const SOCIALS: Socials = [
-  { 
-    NAME: "Email",
-    ICON: "email", 
-    TEXT: "markhorn.dev@gmail.com",
-    HREF: "mailto:markhorn.dev@gmail.com",
+  {
+    TEXT: t("notes"),
+    HREF: "/notes/",
   },
-  { 
-    NAME: "Github",
-    ICON: "github",
-    TEXT: "markhorn-dev",
-    HREF: "https://github.com/markhorn-dev/astro-sphere"
-  },
-  { 
-    NAME: "LinkedIn",
-    ICON: "linkedin",
-    TEXT: "markhorn-dev",
-    HREF: "https://www.linkedin.com/in/markhorn-dev/",
-  },
-  { 
-    NAME: "Twitter",
-    ICON: "twitter-x",
-    TEXT: "markhorn_dev",
-    HREF: "https://twitter.com/markhorn_dev",
+  {
+    TEXT: t("about"),
+    HREF: "/about/",
   },
 ]
 
+/** 学生自己排的菜单优先（site.json#menu），否则用主题默认 */
+export const LINKS: Links = (() => {
+  const raw = rawOptions.menu
+  if (!Array.isArray(raw) || raw.length === 0) return defaultLinks
+  const links = raw
+    .filter(
+      (item): item is { label: string; href: string } =>
+        Boolean(item) &&
+        typeof item.label === "string" &&
+        typeof item.href === "string" &&
+        item.label.trim() !== "" &&
+        isSafeLink(item.href),
+    )
+    .map((item) => ({ TEXT: item.label, HREF: item.href.trim() }))
+  return links.length > 0 ? links : defaultLinks
+})()
+
+const rawLangOption = String((rawOptions.lang as string | undefined) ?? "zh_CN")
+export const siteBuildLang = resolveBuildLang(rawLangOption)
+export const siteDefaultLanguage = rawLangOption
+export const siteLanguages = resolveSiteLanguages(rawLangOption, process.env?.SITE_LANGUAGES)
+const rawLang = siteBuildLang
+export const siteLang = rawLang.replace("_", "-")
+
+const ogLocaleMap: Record<string, string> = {
+  zh_cn: "zh_CN",
+  zh_tw: "zh_TW",
+  en: "en_US",
+  en_us: "en_US",
+  en_gb: "en_GB",
+}
+export const siteOgLocale = ogLocaleMap[rawLang.toLowerCase()] ?? rawLang.replace("-", "_")
+
+export const siteVerification = ((rawOptions.verification ?? {}) as {
+  google?: string
+  bing?: string
+})
+
+const rawFeatures = (rawOptions.features ?? {}) as { robots?: boolean; rss?: boolean; katex?: boolean }
+export const siteFeatures = {
+  robots: rawFeatures.robots !== false,
+  rss: rawFeatures.rss !== false,
+  katex: rawFeatures.katex !== false,
+}
+
+const rawPostsPerPage = Number(rawOptions.postsPerPage)
+export const sitePostsPerPage =
+  Number.isFinite(rawPostsPerPage) && rawPostsPerPage >= 1 ? Math.floor(rawPostsPerPage) : 8
+
+const rawIdentity = (rawOptions.identity ?? {}) as {
+  logo?: string
+  favicon?: string
+  footer?: string
+}
+export const siteIdentity = {
+  logo: typeof rawIdentity.logo === "string" && isSafeAssetUrl(rawIdentity.logo) ? rawIdentity.logo.trim() : "",
+  favicon: typeof rawIdentity.favicon === "string" && isSafeAssetUrl(rawIdentity.favicon) ? rawIdentity.favicon.trim() : "",
+  footer: typeof rawIdentity.footer === "string" ? rawIdentity.footer : "",
+}
+
+const rawAnalytics = (rawOptions.analytics ?? {}) as {
+  id?: unknown
+  showOnSite?: unknown
+}
+export const siteAnalytics = {
+  id: typeof rawAnalytics.id === "string" && /^[a-z0-9-]+$/i.test(rawAnalytics.id.trim()) ? rawAnalytics.id.trim() : "",
+  showOnSite: rawAnalytics.showOnSite === true,
+}

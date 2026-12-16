@@ -1,6 +1,20 @@
 ---
-import { SITE, SOCIALS } from "@consts"
+import { getCollection } from "astro:content"
+import { t } from "../i18n"
+import { SITE, siteBuildLang, siteDefaultLanguage, siteIdentity, siteLanguages } from "@consts"
+import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro"
+import { normalizeNotes, noteHref } from "../_colophon/notes"
+import SocialLinks from "../_colophon/SocialLinks.astro"
+import profile from "../data/profile.json"
 import Container from "@components/Container.astro"
+
+const year = new Date().getFullYear()
+const contentCounts = {
+  posts: (await getCollection("posts")).filter((post) => !post.data.draft).length,
+  projects: (await getCollection("projects")).filter((project) => !project.data.draft).length,
+  notes: normalizeNotes(await getCollection("notes")).length,
+}
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`
 ---
 
 <footer class="relative bg-white dark:bg-black">
@@ -8,20 +22,37 @@ import Container from "@components/Container.astro"
     <section class="py-5">
       <Container size="md">
         <div class="flex items-center justify-center sm:justify-end">
-          <button id="back-to-top" aria-label="Back to top of page" class="group flex w-fit p-1.5 gap-1.5 text-sm items-center border rounded hover:bg-black/5 hover:dark:bg-white/10 border-black/15 dark:border-white/20 transition-colors duration-300 ease-in-out">
+          <button id="back-to-top" aria-label={t("backToTop")} class="group flex w-fit p-1.5 gap-1.5 text-sm items-center border rounded hover:bg-black/5 hover:dark:bg-white/10 border-black/15 dark:border-white/20 transition-colors duration-300 ease-in-out">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="stroke-current group-hover:stroke-black group-hover:dark:stroke-white rotate-90">
               <line x1="19" y1="12" x2="5" y2="12" class="scale-x-0 group-hover:scale-x-100 translate-x-3 group-hover:translate-x-0 transition-all duration-300 ease-in-out" />
               <polyline points="12 19 5 12 12 5" class="translate-x-1 group-hover:translate-x-0 transition-all duration-300 ease-in-out" />
             </svg>
             <div class="w-full group-hover:text-black group-hover:dark:text-white transition-colors duration-300 ease-in-out">
-              Back to top
+              {t("backToTop")}
             </div>
           </button>
         </div>
       </Container>
     </section>
-  
-    <section class=" py-5 overflow-hidden whitespace-nowrap border-t border-black/10 dark:border-white/25">
+
+    <section class="py-5 border-t border-black/10 dark:border-white/25" data-content-card>
+      <Container size="md">
+        <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm sm:justify-start">
+          <span class="font-semibold">{t("content")}</span>
+          <a data-content-link="posts" class="underline-offset-2 hover:underline" href={`${base}archive/#posts`}>
+            {t("posts")} <span data-count="posts" class="font-mono tabular-nums opacity-70">{contentCounts.posts}</span>
+          </a>
+          <a data-content-link="projects" class="underline-offset-2 hover:underline" href={`${base}archive/#projects`}>
+            {t("projects")} <span data-count="projects" class="font-mono tabular-nums opacity-70">{contentCounts.projects}</span>
+          </a>
+          <a data-content-link="notes" class="underline-offset-2 hover:underline" href={noteHref(base, "notes/")}>
+            {t("notes")} <span data-count="notes" class="font-mono tabular-nums opacity-70">{contentCounts.notes}</span>
+          </a>
+        </div>
+      </Container>
+    </section>
+
+    <section class="py-5 overflow-hidden whitespace-nowrap border-t border-black/10 dark:border-white/25">
       <Container size="md">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="flex flex-col items-center sm:items-start">
@@ -37,60 +68,48 @@ import Container from "@components/Container.astro"
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-300"></span>
               <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
             </span>
-            All systems normal
+            {t("systemsNormal")}
           </div>
         </div>
       </Container>
     </section>
-  
-    <section class=" py-5 overflow-hidden whitespace-nowrap border-t border-black/10 dark:border-white/25">
+
+    <section class="py-5 overflow-hidden whitespace-nowrap border-t border-black/10 dark:border-white/25">
       <Container size="md">
         <div class="h-full grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="order-2 sm:order-1 flex flex-col items-center justify-center sm:items-start">
-            <div class="legal">
-              <a href="/legal/terms" class="text-current hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out">
-                Terms
-              </a> |
-              <a href="/legal/privacy" class="text-current hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out">
-                Privacy
-              </a>
-            </div>
-            <div class="text-sm mt-2">
-              &copy; 2024 | All rights reserved
+          <div class="order-2 sm:order-1 flex flex-col items-center justify-center sm:items-start gap-1">
+            <LanguageSwitcher
+              languages={siteLanguages}
+              current={siteBuildLang}
+              defaultLanguage={siteDefaultLanguage}
+              ariaLabel={t("switchLanguage")}
+              class="colophon-language-switcher flex items-center gap-2 text-xs"
+            />
+            <div class="text-sm mt-1">
+              {siteIdentity.footer ? siteIdentity.footer : <>© {year} {SITE.TITLE} · {t("allRightsReserved")}</>}
             </div>
           </div>
-  
+
           <div class="order-1 sm:order-2 flex justify-center sm:justify-end">
-            <div class="flex flex-wrap gap-1 items-center justify-center">
-              {
-                SOCIALS.map((SOCIAL) => (
-                  <a 
-                    href={SOCIAL.HREF} 
-                    target="_blank" 
-                    aria-label={`${SITE.TITLE} on ${SOCIAL.NAME}`} 
-                    class="group size-10 rounded-full p-2 items-center justify-center hover:bg-black/5 dark:hover:bg-white/20  blend"
-                  >
-                    <svg class="size-full fill-current group-hover:fill-black group-hover:dark:fill-white blend">
-                      <use href={`/social.svg#${SOCIAL.ICON}`} />
-                    </svg>
-                  </a>
-                ))
-              }
-              </div>
+            <SocialLinks
+              profile={profile}
+              class="flex flex-wrap gap-1 items-center justify-center"
+              itemClass="flex items-center"
+              linkClass="group size-10 rounded-full p-2 inline-flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/20"
+            />
           </div>
         </div>
       </Container>
     </section>
   </div>
-
 </footer>
 
 <script is:inline>
   function goBackToTop(event) {
     event.preventDefault()
     window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     })
   }
 

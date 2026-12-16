@@ -1,48 +1,60 @@
 import { defineCollection, z } from "astro:content"
+import { isSafeAssetUrl, isSafeLink } from "../_colophon/social"
 
-const work = defineCollection({
-  type: "content",
-  schema: z.object({
-    company: z.string(),
-    role: z.string(),
-    dateStart: z.coerce.date(),
-    dateEnd: z.union([z.coerce.date(), z.string()]),
-  }),
-})
+const cleanTags = (tags: string[]) => [...new Set(tags.map((item) => item.trim()).filter(Boolean))]
 
-const blog = defineCollection({
+const posts = defineCollection({
   type: "content",
   schema: z.object({
     title: z.string(),
     description: z.string().default(""),
     published: z.coerce.date(),
-    tags: z.array(z.string()).default([]),
-    cover: z.string().default(""),
+    tags: z.array(z.string()).default([]).transform(cleanTags),
+    cover: z.string().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
     draft: z.boolean().optional(),
   }),
 })
+
+const projectMonth = z
+  .string()
+  .optional()
+  .default("")
+  .transform((value) => value.trim())
 
 const projects = defineCollection({
   type: "content",
   schema: z.object({
     title: z.string(),
     description: z.string().default(""),
-    published: z.coerce.date(),
-    tags: z.array(z.string()).default([]),
-    cover: z.string().default(""),
-    link: z.string().optional(),
+    published: z.coerce.date().optional(),
+    tags: z.array(z.string()).default([]).transform(cleanTags),
+    cover: z.string().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
+    link: z.string().optional().transform((value) => (value && isSafeLink(value) ? value.trim() : undefined)),
     order: z.number().default(0),
+    start: projectMonth,
+    end: projectMonth,
     draft: z.boolean().optional(),
     repoUrl: z.string().optional(),
   }),
 })
 
-const legal = defineCollection({
+const spec = defineCollection({
+  type: "content",
+  schema: z
+    .object({
+      title: z.string().optional(),
+    })
+    .passthrough(),
+})
+
+/** 小笺：扁平 *.md，frontmatter 只有 date（YYYY-MM-DD，字符串或 YAML Date），没有 tags */
+const notes = defineCollection({
   type: "content",
   schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
+    date: z
+      .union([z.string(), z.date()])
+      .transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value.trim())),
   }),
 })
 
-export const collections = { work, blog, projects, legal }
+export const collections = { posts, projects, spec, notes }
