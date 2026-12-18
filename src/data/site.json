@@ -1,13 +1,14 @@
 {
   "postsPerPage": 8,
-  "shareImage": "",
+  "shareImage": "/uploads/banman-banner-2026-06-08.jpg",
   "analytics": {
     "id": "",
     "showOnSite": false
   },
   "identity": {
-    "footer": "",
-    "logo": ""
+    "footer": "© 2026 半满 · 林小满",
+    "logo": "/uploads/banman-logo-2026-06-08.jpg",
+    "favicon": "/uploads/banman-logo-2026-06-08.jpg"
   },
   "verification": {
     "google": "",
