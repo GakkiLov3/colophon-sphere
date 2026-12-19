@@ -1,5 +1,5 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import TopLayout from "@layouts/TopLayout.astro";
 import BottomLayout from "@layouts/BottomLayout.astro";
@@ -20,14 +20,14 @@ const entries = await getCollection("notes");
 const notes = normalizeNotes(entries);
 const entryBySlug = new Map<string, (typeof entries)[number]>();
 for (const entry of entries) {
-	const slug = normalizeNote(entry)?.slug ?? String(entry.slug ?? "").replace(/\.md$/i, "").split("/").pop() ?? "";
+	const slug = normalizeNote(entry)?.slug ?? String(entry.id ?? "").replace(/\.md$/i, "").split("/").pop() ?? "";
 	if (slug) entryBySlug.set(slug, entry);
 }
 const rendered = new Map<string, any>();
 for (const note of notes) {
 	const entry = entryBySlug.get(note.slug);
 	if (entry) {
-		const { Content } = await entry.render();
+		const { Content } = await render(entry);
 		rendered.set(note.slug, Content);
 	}
 }
@@ -44,7 +44,7 @@ const countLabel = (count: number) =>
 
 <PageLayout title={t("notes")} description={t("notes")}>
 	<TopLayout>
-		<div class="animate" data-pagefind-ignore>
+		<div class="animate">
 			<div class="flex items-baseline gap-3">
 				<h1 class="text-3xl font-semibold text-black dark:text-white mt-2">{t("notes")}</h1>
 				<span class="text-sm opacity-70">{countLabel(notes.length)}</span>
@@ -52,7 +52,7 @@ const countLabel = (count: number) =>
 		</div>
 	</TopLayout>
 	<BottomLayout>
-		<div class="animate notes-page-shell" data-pagefind-ignore>
+		<div class="animate notes-page-shell">
 			{notes.length === 0 ? (
 				<p class="text-sm opacity-75">{t("noNotes")}</p>
 			) : (
